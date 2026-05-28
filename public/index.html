@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tienda de videojuegos</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; background-color: #f4f4f4; }
+    h1, h2 { color: #333; text-transform: lowercase; }
+    form { background: white; padding: 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .campo { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; text-transform: lowercase; }
+    input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+    button { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; text-transform: lowercase; }
+    button:hover { background: #0056b3; }
+    ul { list-style: none; padding: 0; }
+    li { background: white; padding: 15px; margin-bottom: 10px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; }
+    .error { color: red; font-weight: bold; margin-bottom: 15px; text-transform: lowercase; }
+  </style>
+</head>
+<body>
+
+  <h1>tienda de videojuegos</h1>
+
+  <form id="formulario-juego">
+    <h2>agregar nuevo videojuego</h2>
+    <div id="mensaje-error" class="error"></div>
+    
+    <div class="campo">
+      <label for="nombre">nombre del videojuego:</label>
+      <input type="text" id="nombre" placeholder="ej: zelda">
+    </div>
+    
+    <div class="campo">
+      <label for="precio">precio ($):</label>
+      <input type="number" id="precio" placeholder="ej: 45000">
+    </div>
+    
+    <button type="submit">guardar videojuego</button>
+  </form>
+
+  <h2>catálogo disponible</h2>
+  <ul id="lista-productos"></ul>
+
+  <script>
+    const formulario = document.getElementById('formulario-juego');
+    const listaProductos = document.getElementById('lista-productos');
+    const mensajeError = document.getElementById('mensaje-error');
+
+    // Función para traer los juegos desde el backend y mostrarlos en la lista
+    async function cargarProductos() {
+      listaProductos.innerHTML = '';
+      mensajeError.innerText = '';
+      
+      const res = await fetch('/api/productos');
+      const productos = await res.json();
+      
+      productos.forEach(p => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span><strong>${p.nombre}</strong></span> <span>$${p.precio}</span>`;
+        listaProductos.appendChild(li);
+      });
+    }
+
+    // Evento para enviar el formulario al backend cuando se hace click en guardar
+    formulario.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      mensajeError.innerText = '';
+
+      const nombre = document.getElementById('nombre').value;
+      const precio = document.getElementById('precio').value;
+
+      const res = await fetch('/api/productos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, precio })
+      });
+
+      const resultado = await res.json();
+
+      // Si el backend responde con el objeto de error, lo muestra en la pantalla
+      if (resultado.error) {
+        mensajeError.innerText = resultado.error;
+      } else {
+        formulario.reset();
+        cargarProductos(); // Recarga la lista automáticamente
+      }
+    });
+
+    // Carga los productos iniciales al abrir la página
+    cargarProductos();
+  </script>
+</body>
+</html>

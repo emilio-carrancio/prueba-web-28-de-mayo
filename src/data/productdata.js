@@ -1,6 +1,10 @@
-const productos = [
-  { id: 1, nombre: "zelda: tears of the kingdom", precio: 60000 },
-  { id: 2, nombre: "elden ring", precio: 50000 }
-];
+import mysql from 'mysql2/promise';
 
-export default productos;
+const pool = mysql.createPool({
+  host: 'localhost',
+  user: 'root',      // Usuario por defecto de Laragon
+  password: '',      // Contraseña vacía por defecto de Laragon
+  database: 'tienda_videojuegos' // La base de datos que creamos
+});
+
+export default pool;

@@ -1,13 +1,14 @@
 {
  "name": "tienda-videojuegos",
-  "version": "1.0.0",
-  "main": "server.js",
-  "type": "module",
-    "description": "",
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "express": "^4.19.2"
-  }
+ "version": "1.0.0",
+ "main": "server.js",
+ "type": "module",
+ "description": "",
+ "keywords": [],
+ "author": "",
+ "license": "ISC",
+ "dependencies": {
+  "express": "^4.19.2",
+  "mysql2": "^3.22.4"
+ }
 }
